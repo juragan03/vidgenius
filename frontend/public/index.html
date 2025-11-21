@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VidGenius</title>
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../styles/base.css">
+  <link rel="stylesheet" href="../styles/pages/create-video.css">
+  <link rel="stylesheet" href="../src/styles/style.css">
+</head>
+<body id="mainBody" class="sidebar-expanded">
+  <div class="header-bar clearfix" style="padding:8px 12px; border-bottom:1px solid #eee;"></div>
+  <div class="container-fluid" style="padding:12px;">
+    <div class="row">
+      <div id="layoutSidebarCol" class="col-sm-3 col-md-2"><div id="globalSidebar"></div></div>
+      <div id="layoutContentCol" class="col-sm-9 col-md-10"><div id="app"></div></div>
+    </div>
+  </div>
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <script src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+  <script src="../utils/auth.js"></script>
+  <script src="../src/services/client.js"></script>
+  <script src="../src/services/uploads.js"></script>
+  <script src="../src/services/gallery.js"></script>
+  <script src="../src/utils/text.js"></script>
+  <script src="../src/store/createState.js"></script>
+  <script src="../src/store/layout.js"></script>
+  <script src="../src/components/timeline.js"></script>
+  <script src="../src/components/layers.js"></script>
+  <script src="../src/components/preview.js"></script>
+  <script src="../src/components/gallery.js"></script>
+  <script src="../src/components/drawer.js"></script>
+  <script src="../src/components/effects.js"></script>
+  <script src="../src/components/toast.js"></script>
+  <script src="../src/components/modal.js"></script>
+  <script src="../src/components/toolbar.js"></script>
+  <script src="../src/components/wizard.js"></script>
+  <script src="../src/utils/media.js"></script>
+  <script src="../src/router.js"></script>
+  <script src="../src/pages/CreateVideo.js"></script>
+  <script src="../src/pages/Gallery.js"></script>
+  <script src="../src/pages/Login.js"></script>
+  <script src="../src/pages/Register.js"></script>
+  <script src="../src/pages/Dashboard.js"></script>
+  <script src="../src/pages/Profile.js"></script>
+  <script src="../src/pages/Webhook.js"></script>
+  <script src="../script.js"></script>
+  <script>if (window.App && window.App.router && window.App.router.start) { window.App.router.start(); }</script>
+</body>
+</html>

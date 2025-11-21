@@ -1,0 +1,7 @@
+window.App = window.App || {};
+window.App.ui = window.App.ui || {};
+window.App.ui.wizard = {
+  bind: function(){ var wizardSteps = ['base','overlayVideo','imagesStickers','music','text']; var wizardIndex = -1; function setWizard(i){ wizardIndex = Math.max(0, Math.min(wizardSteps.length-1, i)); $('#wizardNav li').removeClass('active'); $('#wizardNav a').each(function(idx){ if (idx === wizardIndex) $(this).parent().addClass('active'); }); $('.assets-step').hide(); $('#panelText').hide(); if (wizardSteps[wizardIndex] === 'base') { $('#stepBase').show(); } else if (wizardSteps[wizardIndex] === 'overlayVideo') { $('#stepOverlayVideo').show(); } else if (wizardSteps[wizardIndex] === 'imagesStickers') { $('#stepImagesStickers').show(); } else if (wizardSteps[wizardIndex] === 'music') { $('#stepMusic').show(); } else if (wizardSteps[wizardIndex] === 'text') { $('#panelText').show(); } $('#wizardHint').toggle(wizardIndex < 0); } $('#wizardNav a').on('click', function(e){ e.preventDefault(); var step = String($(this).data('step')||''); var idx = wizardSteps.indexOf(step); if (idx >= 0) setWizard(idx); }); $('#wizardPrev').on('click', function(e){ e.preventDefault(); if (wizardIndex <= 0) return; setWizard(wizardIndex - 1); }); $('#wizardNext').on('click', function(e){ e.preventDefault(); if (wizardIndex < 0) { setWizard(0); return; } if (wizardIndex >= wizardSteps.length-1) return; setWizard(wizardIndex + 1); }); setWizard(-1); }
+};
+
+window.bindWizard = function(){ return window.App.ui.wizard.bind.apply(window.App.ui.wizard, arguments); };

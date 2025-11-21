@@ -1,0 +1,7 @@
+{
+  "video": "https://example.com/video.mp4",
+  "image": "https://example.com/image.jpg",
+  "text": "Test video from n8n endpoint",
+  "timestamp": "2025-11-18T11:35:49.709Z",
+  "userId": 1763465739323
+}
