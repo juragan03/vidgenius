@@ -1,4 +1,3 @@
-// G:\aplikasi tempel\tempel\vidgenius-app\frontend\src\pages\Webhook.js
 window.App = window.App || {};
 window.App.pages = window.App.pages || {};
 
@@ -9,385 +8,243 @@ window.App.pages.webhook = {
             location.hash = '#/login'; 
             return; 
         }
+
+        // 1. HTML STRUCTURE (Modern Layout)
         const content = `
-            <div class="container mt-4">
-                <h2 class="mb-3">📤 Kirim Data ke Webhook</h2>
-                <div class="card">
-                    <div class="card-body">
-                        <form id="sendWebhookForm">
-                            <div class="mb-3">
-                                <label class="form-label">URL Webhook Tujuan</label>
-                                <input type="url" class="form-control" id="targetWebhookUrl" required 
-                                       placeholder="https://your-webhook-endpoint.com/webhook">
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label">Video</label>
-                                <div class="input-group">
-                                    <input type="text" class="form-control" id="videoUrl" placeholder="Belum dipilih" readonly>
-                                    <button class="btn btn-outline-secondary" type="button" id="selectVideoBtn">
-                                        <i class="fas fa-plus"></i> Add
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label">Gambar</label>
-                                <div class="input-group">
-                                    <input type="text" class="form-control" id="imageUrl" placeholder="Belum dipilih" readonly>
-                                    <button class="btn btn-outline-secondary" type="button" id="pickImageFromGalleryBtn">
-                                        <i class="fas fa-images"></i> Add
-                                    </button>
-                                    <button class="btn btn-outline-secondary" type="button" id="uploadImageBtn">
-                                        <i class="fas fa-upload"></i> Upload
-                                    </button>
-                                </div>
-                                <input type="file" id="imageFileInput" accept="image/*" style="display: none;">
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label">Text</label>
-                                <input type="text" class="form-control" id="textContent" 
-                                       placeholder="Teks yang akan dikirim">
-                            </div>
-                            <div class="d-flex gap-2">
-                                <button type="submit" class="btn btn-primary">
-                                    <i class="fas fa-paper-plane"></i> Kirim Data
-                                </button>
-                                <button type="button" class="btn btn-outline-secondary" id="clearFormBtn">
-                                    <i class="fas fa-eraser"></i> Bersihkan
-                                </button>
-                            </div>
-                        </form>
+            <div class="webhook-wrapper" style="padding: 20px 0;">
+                <div class="container" style="max-width: 800px;">
+                    
+                    <div class="text-center" style="margin-bottom: 30px;">
+                        <h3 style="font-weight: 700; color: #2c3e50; margin: 0 0 5px;">Webhook Integration</h3>
+                        <p class="text-muted small">Kirim hasil video dan data ke layanan eksternal (n8n, Zapier, dll)</p>
                     </div>
+
+                    <div class="panel panel-default" style="border: none; box-shadow: 0 2px 15px rgba(0,0,0,0.05); border-radius: 8px; background: #fff;">
+                        <div class="panel-heading" style="background: #fff; border-bottom: 1px solid #f0f0f0; padding: 15px 20px;">
+                            <h4 style="margin: 0; font-weight: 600; color: #333;">
+                                <i class="glyphicon glyphicon-send" style="margin-right: 8px; color: #4a90e2;"></i> Kirim Data
+                            </h4>
+                        </div>
+                        <div class="panel-body" style="padding: 30px;">
+                            
+                            <form id="sendWebhookForm">
+                                
+                                <div class="form-group">
+                                    <label class="text-muted small" style="font-weight: 500;">URL Webhook Tujuan</label>
+                                    <div style="position: relative;">
+                                        <span class="glyphicon glyphicon-link text-muted" style="position: absolute; left: 12px; top: 11px; z-index: 2;"></span>
+                                        <input type="url" class="form-control" id="targetWebhookUrl" required 
+                                            placeholder="https://your-webhook-endpoint.com/webhook"
+                                            style="padding-left: 34px; height: 40px;">
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="text-muted small" style="font-weight: 500;">Video</label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" id="videoUrl" placeholder="Pilih video dari dashboard..." readonly style="height: 40px; background: #f9f9f9;">
+                                        <span class="input-group-btn">
+                                            <button class="btn btn-default" type="button" id="selectVideoBtn" style="height: 40px; border-color: #ccc;">
+                                                <i class="glyphicon glyphicon-film"></i> Pilih
+                                            </button>
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="text-muted small" style="font-weight: 500;">Gambar (Thumbnail/Cover)</label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" id="imageUrl" placeholder="Pilih atau upload gambar..." readonly style="height: 40px; background: #f9f9f9;">
+                                        <div class="input-group-btn">
+                                            <button class="btn btn-default" type="button" id="pickImageFromGalleryBtn" title="Galeri" style="height: 40px; border-color: #ccc;">
+                                                <i class="glyphicon glyphicon-picture"></i> Galeri
+                                            </button>
+                                            <button class="btn btn-default" type="button" id="uploadImageBtn" title="Upload Baru" style="height: 40px; border-color: #ccc;">
+                                                <i class="glyphicon glyphicon-upload"></i> Upload
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <input type="file" id="imageFileInput" accept="image/*" style="display: none;">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="text-muted small" style="font-weight: 500;">Pesan / Teks Tambahan</label>
+                                    <textarea class="form-control" id="textContent" rows="3" placeholder="Tulis pesan opsional..." style="resize: vertical;"></textarea>
+                                </div>
+
+                                <hr style="margin: 25px 0; border-color: #f0f0f0;">
+
+                                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                                    <button type="button" class="btn btn-default" id="clearFormBtn" style="min-width: 100px;">
+                                        Reset
+                                    </button>
+                                    <button type="submit" class="btn btn-primary" style="min-width: 140px; font-weight: 600; box-shadow: 0 4px 12px rgba(74, 144, 226, 0.2);">
+                                        <i class="glyphicon glyphicon-paperclip"></i> Kirim Data
+                                    </button>
+                                </div>
+
+                            </form>
+                        </div>
+                    </div>
+
                 </div>
             </div>
-            <div class="modal fade" id="videoSelectionModal" tabindex="-1">
-                <div class="modal-dialog">
+
+            <div id="videoSelectionModal" class="modal fade" tabindex="-1" role="dialog">
+                <div class="modal-dialog modal-lg" role="document">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title">Pilih Video dari Dashboard</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            <button type="button" class="close" data-dismiss="modal">&times;</button>
+                            <h4 class="modal-title">Pilih Video dari Dashboard</h4>
                         </div>
-                        <div class="modal-body">
-                            <div id="galleryPickHint" class="text-muted" style="margin-bottom:8px;">Pilih satu item</div>
-                            <div id="dashboardVideoGrid" class="row" style="margin:0 -8px; max-height:60vh; overflow:auto;">
-                                <div class="col-12 text-center">
-                                    <div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div>
+                        <div class="modal-body" style="background: #f9f9f9; max-height: 60vh; overflow-y: auto;">
+                            <div id="dashboardVideoGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; padding: 10px;">
+                                <div class="text-center" style="grid-column: 1/-1; padding: 20px;">
+                                    <span class="glyphicon glyphicon-refresh spin-icon"></span> Memuat video...
                                 </div>
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                            <button type="button" class="btn btn-default" data-dismiss="modal">Batal</button>
                         </div>
                     </div>
                 </div>
             </div>
-            <div id="galleryActionModal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true"><div class="modal-dialog modal-sm"><div class="modal-content"><div class="modal-header"><h4 class="modal-title">Pilih dari Gallery</h4></div><div class="modal-body" style="display:flex; flex-wrap:wrap; gap:8px;"><button id="gaBase" class="btn btn-default btn-icon" title="Base"><span class="glyphicon glyphicon-film"></span></button><button id="gaImages" class="btn btn-default btn-icon" title="Images"><span class="glyphicon glyphicon-picture"></span></button></div><div class="modal-footer"><button class="btn btn-default" data-dismiss="modal">Tutup</button></div></div></div></div>
-            <div id="galleryPickModal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h4 class="modal-title">Pilih dari Gallery</h4></div><div class="modal-body"><div id="galleryPickHint" class="text-muted" style="margin-bottom:8px;"></div><div id="galleryPickGrid" class="row" style="margin:0 -8px; max-height:60vh; overflow:auto;"></div></div><div class="modal-footer"><button type="button" class="btn btn-default" data-dismiss="modal">Tutup</button><button id="galleryPickConfirmBtn" type="button" class="btn btn-primary">Tambahkan</button></div></div></div></div>
+
+            <div id="galleryActionModal" class="modal fade" tabindex="-1" role="dialog" style="display:none;"></div>
+            <div id="galleryPickModal" class="modal fade" tabindex="-1" role="dialog" style="display:none;"></div>
+            
+            <style>
+                .spin-icon { animation: spin 1s infinite linear; }
+                @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+                .select-video-item { transition: transform 0.2s, box-shadow 0.2s; border: 2px solid transparent; }
+                .select-video-item:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+                .select-video-item.selected { border-color: #4a90e2; background: #e6f2ff; }
+            </style>
         `;
+
         $('#app').html(content);
         this.attachEvents();
     },
-    
-    loadWebhooks: function() {
-        const t = localStorage.getItem('vg_token');
-        $.ajax({
-            url: '/api/webhooks',
-            method: 'GET',
-            headers: { 'Authorization': 'Bearer ' + t }
-        }).done((webhooks) => {
-            this.renderWebhooks(webhooks);
-        }).fail(() => {
-            $('#webhooksList').html('<tr><td colspan="7" class="text-center text-danger">Gagal memuat webhooks</td></tr>');
-        });
-    },
-    
-    renderWebhooks: function(webhooks) {
-        if (!webhooks.length) {
-            $('#webhooksList').html('<tr><td colspan="7" class="text-center">Belum ada webhook yang dibuat</td></tr>');
-            return;
-        }
-        
-        const html = webhooks.map(w => `
-            <tr>
-                <td><strong>${w.name}</strong></td>
-                <td><code class="small">${w.url}</code></td>
-                <td>
-                    <span class="badge bg-info">${w.events.join('</span> <span class="badge bg-info">')}</span>
-                </td>
-                <td>
-                    <span class="badge bg-${w.active ? 'success' : 'secondary'}">
-                        ${w.active ? 'Active' : 'Inactive'}
-                    </span>
-                </td>
-                <td>
-                    <span class="badge bg-primary">${w.triggerCount || 0}</span>
-                </td>
-                <td>
-                    ${w.lastTriggered ? 
-                        '<small class="text-muted">' + new Date(w.lastTriggered).toLocaleString() + '</small>' : 
-                        '<small class="text-muted">Never</small>'
-                    }
-                </td>
-                <td>
-                    <button class="btn btn-sm btn-outline-success test-webhook me-1" data-id="${w.id}" title="Test Webhook">
-                        <i class="fas fa-play"></i>
-                    </button>
-                    <button class="btn btn-sm btn-outline-primary edit-webhook me-1" data-id="${w.id}" title="Edit">
-                        <i class="fas fa-edit"></i>
-                    </button>
-                    <button class="btn btn-sm btn-outline-danger delete-webhook" data-id="${w.id}" title="Delete">
-                        <i class="fas fa-trash"></i>
-                    </button>
-                </td>
-            </tr>
-        `).join('');
-        
-        $('#webhooksList').html(html);
-    },
-    
+
+    // 2. EVENT LISTENERS
     attachEvents: function() {
-        $('#sendWebhookForm').submit((e) => {
+        // Form Submit
+        $('#sendWebhookForm').off('submit').on('submit', (e) => {
             e.preventDefault();
             this.sendWebhookData();
         });
-        $('#clearFormBtn').click(() => {
+
+        // Clear Button
+        $('#clearFormBtn').off('click').on('click', () => {
             $('#sendWebhookForm')[0].reset();
+            $('#videoUrl').val('');
+            $('#imageUrl').val('');
         });
-        $('#selectVideoBtn').click(() => {
+
+        // Video Selection
+        $('#selectVideoBtn').off('click').on('click', () => {
             this.loadVideos();
             $('#videoSelectionModal').modal('show');
         });
-        $(document).on('click', '.select-video-item', (e) => {
-            const videoUrl = $(e.currentTarget).data('url');
+
+        // Video Item Click (Delegation)
+        $(document).off('click', '.select-video-item').on('click', '.select-video-item', (e) => {
+            const $item = $(e.currentTarget);
+            const videoUrl = $item.data('url');
+            
             $('#videoUrl').val(videoUrl);
-            try { $('#videoSelectionModal').modal('hide'); } catch(e){}
+            $('#videoSelectionModal').modal('hide');
+            
+            // Visual Feedback
+            if (window.showToast) window.showToast('Video dipilih');
         });
-        $('#pickImageFromGalleryBtn').click(() => {
-            $('#galleryActionModal').modal('show');
-        });
-        $(document).off('click.gaImages').on('click.gaImages', '#gaImages', () => {
+
+        // Image Picker (Gallery)
+        $('#pickImageFromGalleryBtn').off('click').on('click', () => {
             if (window.openGalleryPicker) {
                 window.openGalleryPicker('image', false, 1, (urls) => {
                     if (urls && urls.length) $('#imageUrl').val(urls[0]);
                 });
+            } else {
+                alert('Fitur galeri tidak tersedia.');
             }
-            try { $('#galleryActionModal').modal('hide'); } catch(e){}
         });
-        $(document).off('click.gaBase').on('click.gaBase', '#gaBase', () => {
-            $('#galleryActionModal').modal('hide');
-            this.loadVideos();
-            $('#videoSelectionModal').modal('show');
-        });
-        $('#uploadImageBtn').click(() => {
+
+        // Image Upload (Local)
+        $('#uploadImageBtn').off('click').on('click', () => {
             $('#imageFileInput').click();
         });
-        $('#imageFileInput').change((e) => {
+
+        $('#imageFileInput').off('change').on('change', (e) => {
             this.handleImageUpload(e.target.files[0]);
         });
     },
-    
-    showModal: function(webhook = null) {
-        $('#webhookForm')[0].reset();
-        $('#webhookModalTitle').text(webhook ? 'Edit Webhook' : 'Tambah Webhook');
-        
-        if (webhook) {
-            $('#webhookName').val(webhook.name);
-            $('#webhookUrl').val(webhook.url);
-            $('#webhookSecret').val(webhook.secret || '');
-            
-            // Check events
-            $('.form-check-input').prop('checked', false);
-            webhook.events.forEach(event => {
-                $(`.form-check-input[value="${event}"]`).prop('checked', true);
-            });
-            
-            $('#saveWebhookBtn').data('id', webhook.id);
-        } else {
-            $('#saveWebhookBtn').removeData('id');
-        }
-        
-        $('#webhookModal').modal('show');
-    },
-    
-    saveWebhook: function() {
-        const t = localStorage.getItem('vg_token');
-        const id = $('#saveWebhookBtn').data('id');
-        const events = [];
-        $('.form-check-input:checked').each(function() {
-            events.push($(this).val());
-        });
-        
-        if (!events.length) {
-            alert('Pilih minimal satu event!');
-            return;
-        }
-        
-        const data = {
-            name: $('#webhookName').val(),
-            url: $('#webhookUrl').val(),
-            events: events,
-            secret: $('#webhookSecret').val()
-        };
-        
-        const method = id ? 'PUT' : 'POST';
-        const url = id ? `/api/webhooks/${id}` : '/api/webhooks';
-        
-        $.ajax({
-            url: url,
-            method: method,
-            headers: { 'Authorization': 'Bearer ' + t },
-            contentType: 'application/json',
-            data: JSON.stringify(data)
-        }).done(() => {
-            $('#webhookModal').modal('hide');
-            this.loadWebhooks();
-            if (window.showToast) {
-                window.showToast('Webhook berhasil disimpan');
-            } else {
-                alert('Webhook berhasil disimpan');
-            }
-        }).fail((xhr) => {
-            const error = xhr.responseJSON?.error || 'Gagal menyimpan webhook';
-            alert(error);
-        });
-    },
-    
-    testWebhook: function(id) {
-        const t = localStorage.getItem('vg_token');
-        const btn = $(`.test-webhook[data-id="${id}"]`);
-        
-        // Disable button and show loading
-        btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i>');
-        
-        $.ajax({
-            url: `/api/webhooks/${id}/test`,
-            method: 'POST',
-            headers: { 'Authorization': 'Bearer ' + t }
-        }).done(() => {
-            if (window.showToast) {
-                window.showToast('Test webhook berhasil dikirim');
-            } else {
-                alert('Test webhook berhasil dikirim');
-            }
-            setTimeout(() => this.loadWebhooks(), 1000);
-        }).fail(() => {
-            alert('Gagal mengirim test webhook');
-            // Re-enable button
-            btn.prop('disabled', false).html('<i class="fas fa-play"></i>');
-        });
-    },
-    
-    editWebhook: function(id) {
-        const t = localStorage.getItem('vg_token');
-        $.ajax({
-            url: `/api/webhooks/${id}`,
-            method: 'GET',
-            headers: { 'Authorization': 'Bearer ' + t }
-        }).done((webhook) => {
-            this.showModal(webhook);
-        }).fail(() => {
-            alert('Gagal memuat data webhook');
-        });
-    },
-    
-    deleteWebhook: function(id) {
-        if (!confirm('Yakin ingin menghapus webhook ini?')) return;
-        
-        const t = localStorage.getItem('vg_token');
-        $.ajax({
-            url: `/api/webhooks/${id}`,
-            method: 'DELETE',
-            headers: { 'Authorization': 'Bearer ' + t }
-        }).done(() => {
-            if (window.showToast) {
-                window.showToast('Webhook berhasil dihapus');
-            } else {
-                alert('Webhook berhasil dihapus');
-            }
-            this.loadWebhooks();
-        }).fail(() => {
-            alert('Gagal menghapus webhook');
-        });
-    },
-    
+
+    // 3. CORE FUNCTIONS
     sendWebhookData: function() {
         const t = localStorage.getItem('vg_token');
-        const targetUrl = $('#targetWebhookUrl').val();
-        const videoUrl = $('#videoUrl').val();
-        const imageUrl = $('#imageUrl').val();
-        const text = $('#textContent').val();
+        const targetUrl = $('#targetWebhookUrl').val().trim();
+        const videoUrl = $('#videoUrl').val().trim();
+        const imageUrl = $('#imageUrl').val().trim();
+        const text = $('#textContent').val().trim();
 
         if (!t) {
-            alert('Silakan login terlebih dahulu');
             location.hash = '#/login';
             return;
         }
         if (!targetUrl) {
-            alert('URL webhook tujuan harus diisi!');
+            alert('URL webhook tujuan wajib diisi!');
             return;
         }
         if (!videoUrl) {
-            alert('Video belum dipilih');
+            alert('Video belum dipilih!');
             return;
         }
 
-        const data = {
-            video: videoUrl,
-            image: imageUrl,
-            text: text,
-            timestamp: new Date().toISOString(),
-            userId: this.getUserIdFromToken(t)
-        };
-
         const submitBtn = $('#sendWebhookForm button[type="submit"]');
         const originalText = submitBtn.html();
-        submitBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Mengirim...');
+        submitBtn.prop('disabled', true).html('<span class="glyphicon glyphicon-refresh spin-icon"></span> Mengirim...');
 
         $.ajax({
             url: '/api/send-to-n8n',
             method: 'POST',
             headers: { 'Authorization': 'Bearer ' + t },
             contentType: 'application/json',
-            data: JSON.stringify({ targetUrl: targetUrl, videoUrl: videoUrl, imageUrl: imageUrl, text: text }),
+            data: JSON.stringify({ 
+                targetUrl: targetUrl, 
+                videoUrl: videoUrl, 
+                imageUrl: imageUrl, 
+                text: text 
+            }),
             timeout: 30000
         }).done((resp) => {
-            var statusInfo = (resp && typeof resp.status !== 'undefined') ? (' (status: ' + resp.status + (resp.fallback ? ', fallback' : '') + ')') : '';
+            const statusInfo = (resp && typeof resp.status !== 'undefined') ? (' (Status: ' + resp.status + ')') : '';
             if (window.showToast) {
-                window.showToast('Data berhasil dikirim ke webhook' + statusInfo);
+                window.showToast('Berhasil terkirim!' + statusInfo);
             } else {
-                alert('Data berhasil dikirim ke webhook' + statusInfo);
+                alert('Berhasil terkirim!' + statusInfo);
             }
-            $('#sendWebhookForm')[0].reset();
-        }).fail((xhr, status, error) => {
-            let errorMessage = 'Gagal mengirim data ke webhook';
-            if (xhr && xhr.status === 401) {
-                errorMessage = 'Unauthorized: token tidak valid atau belum login';
-            } else if (status === 'timeout') {
-                errorMessage = 'Request timeout - webhook tidak merespons dalam 30 detik';
+            // Optional: Clear form after success
+            // $('#sendWebhookForm')[0].reset();
+        }).fail((xhr, status) => {
+            let errorMessage = 'Gagal mengirim data';
+            if (status === 'timeout') {
+                errorMessage = 'Request Timeout (30s). Webhook lambat merespon.';
             } else if (xhr.responseJSON && xhr.responseJSON.error) {
-                errorMessage = xhr.responseJSON.error + (typeof xhr.responseJSON.status !== 'undefined' ? (' (status: ' + xhr.responseJSON.status + ')') : '') + (xhr.responseJSON.body ? (' - ' + xhr.responseJSON.body) : '');
-            } else if (xhr.status === 0) {
-                errorMessage = 'Tidak dapat terhubung ke webhook URL';
+                errorMessage = xhr.responseJSON.error;
             }
             alert(errorMessage);
         }).always(() => {
             submitBtn.prop('disabled', false).html(originalText);
         });
     },
-    
-    getUserIdFromToken: function(token) {
-        try {
-            // Simple JWT payload extraction (assuming token is JWT)
-            const payload = token.split('.')[1];
-            const decoded = JSON.parse(atob(payload));
-            return decoded.userId || decoded.id || Date.now(); // Fallback to timestamp
-        } catch (e) {
-            return Date.now(); // Fallback to timestamp
-        }
-    },
-    
+
     loadVideos: function() {
         const t = localStorage.getItem('vg_token');
-        $('#dashboardVideoGrid').html('<div class="col-12 text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>');
+        const $grid = $('#dashboardVideoGrid');
+        
+        $grid.html('<div class="text-center" style="grid-column:1/-1; padding:20px;"><span class="glyphicon glyphicon-refresh spin-icon"></span> Memuat...</div>');
         
         $.ajax({
             url: '/api/videos',
@@ -396,31 +253,42 @@ window.App.pages.webhook = {
         }).done((videos) => {
             this.renderVideoList(videos);
         }).fail(() => {
-            $('#dashboardVideoGrid').html('<div class="col-12 text-center text-danger">Gagal memuat daftar video</div>');
+            $grid.html('<div class="text-center text-danger" style="grid-column:1/-1; padding:20px;">Gagal memuat daftar video.</div>');
         });
     },
-    
+
     renderVideoList: function(videos) {
+        const $grid = $('#dashboardVideoGrid');
+        
         if (!videos || !videos.length) {
-            $('#dashboardVideoGrid').html('<div class="col-12 text-center text-muted">Belum ada video yang dibuat</div>');
+            $grid.html('<div class="text-center text-muted" style="grid-column:1/-1; padding:20px;">Belum ada video di dashboard.</div>');
             return;
         }
+
         const html = videos.map(video => {
             const u = video.url || video.downloadUrl || '';
-            const name = (video.title || (u.split('/').pop()||''));
-            return (
-                '<div class="col-sm-3">'
-              +   '<div class="pick-card select-video-item" data-url="'+u+'" style="cursor:pointer;">'
-              +     '<video src="'+u+'" muted playsinline loop preload="metadata" class="pick-thumb"></video>'
-              +     '<div class="pick-meta">'+name+'</div>'
-              +   '</div>'
-              + '</div>'
-            );
+            const name = (video.title || (u.split('/').pop() || 'video.mp4'));
+            // Shorten name
+            const shortName = name.length > 20 ? name.substring(0, 17) + '...' : name;
+
+            return `
+                <div class="select-video-item panel panel-default" data-url="${u}" style="border-radius: 6px; overflow: hidden; cursor: pointer; margin-bottom:0;">
+                    <div style="aspect-ratio: 16/9; background: #000; position: relative;">
+                        <video src="${u}" preload="metadata" style="width: 100%; height: 100%; object-fit: cover;"></video>
+                        <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.1);">
+                            <span class="glyphicon glyphicon-play-circle" style="color: #fff; font-size: 24px; text-shadow: 0 2px 4px rgba(0,0,0,0.5);"></span>
+                        </div>
+                    </div>
+                    <div style="padding: 8px 10px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; background: #fff;">
+                        ${shortName}
+                    </div>
+                </div>
+            `;
         }).join('');
-        $('#dashboardVideoGrid').html(html);
-        $('#dashboardVideoGrid').find('video').each(function(){ try { this.play().catch(function(){}); } catch(e){} });
+        
+        $grid.html(html);
     },
-    
+
     handleImageUpload: function(file) {
         if (!file) return;
         
@@ -428,9 +296,8 @@ window.App.pages.webhook = {
             alert('File harus berupa gambar!');
             return;
         }
-        
-        if (file.size > 10 * 1024 * 1024) { // 10MB limit
-            alert('Ukuran file tidak boleh lebih dari 10MB!');
+        if (file.size > 5 * 1024 * 1024) { 
+            alert('Maksimal ukuran file 5MB');
             return;
         }
         
@@ -439,10 +306,9 @@ window.App.pages.webhook = {
         formData.append('file', file);
         formData.append('kind', 'image');
         
-        // Show loading state
-        const uploadBtn = $('#uploadImageBtn');
-        const originalHtml = uploadBtn.html();
-        uploadBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Uploading...');
+        const $btn = $('#uploadImageBtn');
+        const originalIcon = $btn.html();
+        $btn.prop('disabled', true).html('<i class="glyphicon glyphicon-refresh spin-icon"></i>');
         
         $.ajax({
             url: '/api/upload',
@@ -455,21 +321,14 @@ window.App.pages.webhook = {
         }).done((response) => {
             if (response.url) {
                 $('#imageUrl').val(response.url);
-                if (window.showToast) {
-                    window.showToast('Gambar berhasil diupload');
-                } else {
-                    alert('Gambar berhasil diupload');
-                }
-            } else {
-                alert('Gagal mendapatkan URL gambar');
+                if(window.showToast) window.showToast('Upload berhasil');
             }
         }).fail((xhr) => {
-            const error = xhr.responseJSON?.error || 'Gagal upload gambar';
-            alert(error);
+            const err = xhr.responseJSON?.error || 'Gagal upload';
+            alert(err);
         }).always(() => {
-            uploadBtn.prop('disabled', false).html(originalHtml);
-            // Reset file input
-            $('#imageFileInput').val('');
+            $btn.prop('disabled', false).html(originalIcon);
+            $('#imageFileInput').val(''); // Reset input
         });
     }
 };

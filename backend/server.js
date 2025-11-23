@@ -6,7 +6,7 @@ const multer = require('multer');
 const { spawn, spawnSync } = require('child_process');
 
 const app = express();
-const port = 5000; // selalu pakai 5000 sesuai permintaan
+const port = 5500; // selalu pakai 5000 sesuai permintaan
 
 // Middleware penting agar frontend bisa mengakses API ini
 app.use(cors());

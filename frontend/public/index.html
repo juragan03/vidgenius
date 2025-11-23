@@ -3,25 +3,84 @@
 <head>
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>VidGenius</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>VidGenius Studio</title>
+  
+  <!-- Fonts: Inter (Modern standard font) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Legacy Bootstrap (Tetap dimuat untuk kompatibilitas JS, tapi style layout akan di-override) -->
   <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
-  <link rel="stylesheet" href="../styles/base.css">
-  <link rel="stylesheet" href="../styles/pages/create-video.css">
+  
+  <!-- Main Styles -->
   <link rel="stylesheet" href="../src/styles/style.css">
 </head>
-<body id="mainBody" class="sidebar-expanded">
-  <div class="header-bar clearfix" style="padding:8px 12px; border-bottom:1px solid #eee;"></div>
-  <div class="container-fluid" style="padding:12px;">
-    <div class="row">
-      <div id="layoutSidebarCol" class="col-sm-3 col-md-2"><div id="globalSidebar"></div></div>
-      <div id="layoutContentCol" class="col-sm-9 col-md-10"><div id="app"></div></div>
+
+<body>
+
+  <!-- App Wrapper -->
+  <div class="app-wrapper">
+    
+    <!-- Header Bar (Sticky Top) -->
+    <header class="header-bar">
+      <div class="header-left">
+        <button id="mobileMenuBtn" class="mobile-toggle" aria-label="Toggle Menu">
+          <span class="glyphicon glyphicon-menu-hamburger"></span>
+        </button>
+        <div class="brand-logo">
+          <span class="glyphicon glyphicon-play-circle brand-icon"></span>
+          <span class="brand-text">VidGenius</span>
+        </div>
+      </div>
+      
+      <div class="header-right">
+        <div class="user-info hidden-xs">
+           <span class="user-avatar"><span class="glyphicon glyphicon-user"></span></span>
+           <span class="user-name">Pengguna</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="main-layout">
+      
+      <!-- Sidebar (Left) -->
+      <aside id="layoutSidebarCol" class="sidebar">
+        <div class="sidebar-inner">
+          <div id="globalSidebar">
+            <!-- Sidebar content injected by script.js -->
+          </div>
+          <div class="sidebar-footer">
+            <small>&copy; 2024 VidGenius</small>
+          </div>
+        </div>
+      </aside>
+      
+      <!-- Overlay for mobile when sidebar is open -->
+      <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+      <!-- Content Area (Right) -->
+      <main id="layoutContentCol" class="content-area">
+        <div id="app" class="fade-in">
+          <!-- Page content injected here via JS -->
+          <div class="text-center" style="padding: 50px;">
+            <span class="glyphicon glyphicon-refresh spin-icon"></span> Memuat Aplikasi...
+          </div>
+        </div>
+      </main>
+
     </div>
   </div>
+
   <div id="toastWrap" class="toast-wrap"></div>
 
+  <!-- Scripts -->
   <script src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
   <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+  
+  <!-- App Modules -->
   <script src="../utils/auth.js"></script>
   <script src="../src/services/client.js"></script>
   <script src="../src/services/uploads.js"></script>
@@ -41,6 +100,8 @@
   <script src="../src/components/wizard.js"></script>
   <script src="../src/utils/media.js"></script>
   <script src="../src/router.js"></script>
+  
+  <!-- Pages -->
   <script src="../src/pages/CreateVideo.js"></script>
   <script src="../src/pages/Gallery.js"></script>
   <script src="../src/pages/Login.js"></script>
@@ -48,7 +109,15 @@
   <script src="../src/pages/Dashboard.js"></script>
   <script src="../src/pages/Profile.js"></script>
   <script src="../src/pages/Webhook.js"></script>
+  
+  <!-- Main Script -->
   <script src="../script.js"></script>
-  <script>if (window.App && window.App.router && window.App.router.start) { window.App.router.start(); }</script>
+  
+  <script>
+    // Init Router
+    if (window.App && window.App.router && window.App.router.start) { 
+      window.App.router.start(); 
+    }
+  </script>
 </body>
 </html>

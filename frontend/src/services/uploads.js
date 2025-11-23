@@ -1,10 +1,91 @@
+
 window.App = window.App || {};
 window.App.upload = window.App.upload || {};
-window.App.upload.uploadFile = function($input, kind, $info, multiple, onDone){ var files = Array.prototype.slice.call(($input[0] && $input[0].files) ? $input[0].files : []); if (!files.length) return; var formData = new FormData(); var token = null; try { token = localStorage.getItem('vg_token'); } catch(e){} formData.append('kind', kind); if (token) formData.append('token', token); files.forEach(function(f){ formData.append('file', f); }); $.ajax({ url: '/api/upload', method: 'POST', data: formData, processData: false, contentType: false, headers: (token ? { 'Authorization': 'Bearer ' + token } : {}) }).done(function(resp){ var urls = (resp && resp.urls) || (resp && resp.url ? [resp.url] : []); urls.forEach(function(u){ if (onDone) onDone(u); try { if (kind==='video'){ if (window.addAssetFromUrl) window.addAssetFromUrl('video', u); } else if (kind==='overlayVideo'){ if (window.addAssetFromUrl) window.addAssetFromUrl('overlayVideo', u); } else if (kind==='image'){ if (window.addAssetFromUrl) window.addAssetFromUrl('image', u); } else if (kind==='sticker'){ if (window.addAssetFromUrl) window.addAssetFromUrl('sticker', u); } else if (kind==='audio'){ if (window.addAssetFromUrl) window.addAssetFromUrl('audio', u); } } catch(e){} }); }).fail(function(xhr){ var msg = (xhr && xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : 'Upload gagal'; if (window.showToast) window.showToast(msg); }); };
-window.App.upload.uploadBlob = function(blob, filename, kind){ var fd = new FormData(); var token = null; try { token = localStorage.getItem('vg_token'); } catch(e){} fd.append('kind', kind || 'image'); if (token) fd.append('token', token); fd.append('file', blob, filename || 'file.bin'); return new Promise(function(resolve, reject){ $.ajax({ url: '/api/upload', method: 'POST', data: fd, processData: false, contentType: false, headers: (token ? { 'Authorization': 'Bearer ' + token } : {}) }).done(function(r){ try { resolve(r && r.url ? r.url : null); } catch(e){ resolve(null); } }).fail(function(xhr){ var msg = (xhr && xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : 'Upload gagal'; if (window.showToast) window.showToast(msg); reject(xhr); }); }); };
-window.App.upload.bindAndUpload = function($input, kind, multiple, removeAfter){ $input.off('change.__upl').on('change.__upl', function(){ var info = $('<small></small>'); var files = Array.prototype.slice.call(($input[0] && $input[0].files) ? $input[0].files : []); if (kind==='image'){ var allowed = Math.max(0, 5 - ((window.createState && window.createState.overlayImages && window.createState.overlayImages.length) || 0)); if (allowed<=0){ if (window.showToast) window.showToast('Maksimum 5 images'); if (removeAfter) setTimeout(function(){ $input.remove(); }, 0); return; } files = files.slice(0, allowed); } else if (kind==='sticker'){ var allowedS = Math.max(0, 5 - ((window.createState && window.createState.stickers && window.createState.stickers.length) || 0)); if (allowedS<=0){ if (window.showToast) window.showToast('Maksimum 5 stiker'); if (removeAfter) setTimeout(function(){ $input.remove(); }, 0); return; } files = files.slice(0, allowedS); } else if (kind==='audio'){ if (window.createState && window.createState.bgMusicUrl){ if (window.showToast) window.showToast('Musik maksimal 1'); if (removeAfter) setTimeout(function(){ $input.remove(); }, 0); return; } } window.App.upload.uploadFile($input, kind, info, !!multiple, function(url){ if (kind==='video'){ var had = !!(window.createState && window.createState.baseVideoUrl); if (window.createState) window.createState.baseVideoUrl = url; if (window.ensureTiming) window.ensureTiming('base'); if (window.renderTimeline) window.renderTimeline(); if (window.showToast) window.showToast(had ? 'Base video diganti' : 'Base video ditambahkan'); } if (kind==='audio'){ if (window.addAssetFromUrl) window.addAssetFromUrl('audio', url); if (window.showToast) window.showToast('Musik ditambahkan'); } if (kind==='image'){ if (window.showToast) window.showToast('Gambar ditambahkan'); } if (kind==='sticker'){ if (window.showToast) window.showToast('Stiker ditambahkan'); } if (kind==='overlayVideo'){ if (window.showToast) window.showToast('Overlay video ditambahkan'); } }); if (removeAfter) setTimeout(function(){ $input.remove(); }, 0); }); };
-window.App.upload.triggerLocalUpload = function(kind, multiple){ var accept = (kind==='video'||kind==='overlayVideo') ? 'video/*' : (kind==='audio' ? 'audio/*' : 'image/*'); if (typeof showToast==='function') { try { showToast('Pilih file dari komputer'); } catch(e){} } var $cont = $('#editDrawer .drawer-content'); try { $('#__visibleUploadInput').remove(); } catch(e){} var $temp = $('<input type="file" '+(multiple?'multiple':'')+' accept="'+accept+'">'); $temp.css({ position:'absolute', opacity:0.01, width:'1px', height:'1px' }); $cont.append($temp); window.bindAndUpload($temp, kind, multiple, true); $temp.on('change.__cleanup', function(){ setTimeout(function(){ try { $temp.remove(); } catch(e){} }, 0); }); $temp.trigger('click'); };
-window.triggerLocalUpload = function(){ return window.App.upload.triggerLocalUpload.apply(window.App.upload, arguments); };
-window.uploadFile = function(){ return window.App.upload.uploadFile.apply(window.App.upload, arguments); };
-window.uploadBlob = function(){ return window.App.upload.uploadBlob.apply(window.App.upload, arguments); };
-window.bindAndUpload = function(){ return window.App.upload.bindAndUpload.apply(window.App.upload, arguments); };
+
+window.App.upload.uploadFile = function($input, kind, $info, multiple, onDone) {
+  var files = Array.prototype.slice.call(($input[0] && $input[0].files) ? $input[0].files : []);
+  if (!files.length) return;
+
+  var formData = new FormData();
+  var token = null;
+  try { token = localStorage.getItem('vg_token'); } catch (e) {}
+  
+  formData.append('kind', kind);
+  if (token) formData.append('token', token);
+  files.forEach(function(f) { formData.append('file', f); });
+
+  if(window.showToast) window.showToast('Mengunggah...');
+
+  $.ajax({
+    url: '/api/upload',
+    method: 'POST',
+    data: formData,
+    processData: false,
+    contentType: false,
+    headers: (token ? { 'Authorization': 'Bearer ' + token } : {})
+  }).done(function(resp) {
+    var urls = (resp && resp.urls) || (resp && resp.url ? [resp.url] : []);
+    urls.forEach(function(u) {
+      if (onDone) onDone(u);
+      // Auto-register based on kind
+      if (window.addAssetFromUrl && kind === 'video') window.addAssetFromUrl('video', u);
+      else if (window.addAssetFromUrl && kind === 'overlayVideo') window.addAssetFromUrl('overlayVideo', u);
+      else if (window.addAssetFromUrl && kind === 'image') window.addAssetFromUrl('image', u);
+      else if (window.addAssetFromUrl && kind === 'sticker') window.addAssetFromUrl('sticker', u);
+      else if (window.addAssetFromUrl && kind === 'audio') window.addAssetFromUrl('audio', u);
+    });
+  }).fail(function(xhr) {
+    var msg = (xhr && xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : 'Upload gagal';
+    if (window.showToast) window.showToast(msg);
+  });
+};
+
+window.App.upload.uploadBlob = function(blob, filename, kind) {
+  var fd = new FormData();
+  var token = null;
+  try { token = localStorage.getItem('vg_token'); } catch (e) {}
+  fd.append('kind', kind || 'image');
+  if (token) fd.append('token', token);
+  fd.append('file', blob, filename || 'file.bin');
+
+  return new Promise(function(resolve, reject) {
+    $.ajax({
+      url: '/api/upload',
+      method: 'POST',
+      data: fd,
+      processData: false,
+      contentType: false,
+      headers: (token ? { 'Authorization': 'Bearer ' + token } : {})
+    }).done(function(r) {
+      resolve(r && r.url ? r.url : null);
+    }).fail(function(xhr) {
+      reject(xhr);
+    });
+  });
+};
+
+window.App.upload.bindAndUpload = function($input, kind, multiple, removeAfter) {
+  $input.off('change.__upl').on('change.__upl', function() {
+    if (window.App && window.App.ui && window.App.ui.drawer && window.App.ui.drawer.closeMobile) {
+      window.App.ui.drawer.closeMobile();
+    }
+    window.App.upload.uploadFile($input, kind, null, !!multiple, null);
+    if (removeAfter) setTimeout(function() { $input.remove(); }, 500);
+  });
+};
+
+window.App.upload.triggerLocalUpload = function(kind, multiple) {
+  var accept = (kind === 'video' || kind === 'overlayVideo') ? 'video/*' : (kind === 'audio' ? 'audio/*' : 'image/*');
+  $('#__visibleUploadInput').remove(); 
+  var $temp = $('<input type="file" id="__visibleUploadInput" ' + (multiple ? 'multiple' : '') + ' accept="' + accept + '">');
+  $temp.css({ position: 'fixed', top: '-1000px', left: '-1000px', opacity: 0 });
+  $('body').append($temp);
+  window.App.upload.bindAndUpload($temp, kind, multiple, true);
+  setTimeout(function(){ $temp.trigger('click'); }, 50);
+};
+
+// Global Aliases
+window.triggerLocalUpload = window.App.upload.triggerLocalUpload;
+window.uploadFile = window.App.upload.uploadFile;
+window.uploadBlob = window.App.upload.uploadBlob;
+window.bindAndUpload = window.App.upload.bindAndUpload;
